@@ -16,7 +16,7 @@
     <pages:MessagesPage Title="Messages"
                         IconImageSource="chat.png"
                         badger:TabBadge.BadgeText="12"
-                        badger:TabBadge.BadgeColor="#FF5722"
+                        badger:TabBadge.BadgeColor="Fuchsia"
                         badger:TabBadge.BadgeTextColor="White"
                         badger:TabBadge.BadgeAnimation="Pulse" />
 

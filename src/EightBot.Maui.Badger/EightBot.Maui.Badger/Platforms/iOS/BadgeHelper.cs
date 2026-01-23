@@ -1,6 +1,7 @@
 using CoreAnimation;
 using CoreGraphics;
 using Foundation;
+using Microsoft.Maui.Platform;
 using UIKit;
 
 namespace EightBot.Maui.Badger;
@@ -86,8 +87,8 @@ public static class BadgeHelper
         // Set badge value first
         tabBarItem.BadgeValue = settings.Text;
 
-        // Apply badge color
-        tabBarItem.BadgeColor = settings.BackgroundColor.ToPlatformColor();
+        // Apply badge color using MAUI's color conversion
+        tabBarItem.BadgeColor = settings.BackgroundColor.ToPlatform();
 
         // Apply text attributes
         ApplyBadgeTextAttributes(tabBarItem, settings);
@@ -110,7 +111,7 @@ public static class BadgeHelper
 
     private static void ApplyBadgeTextAttributes(UITabBarItem tabBarItem, BadgeSettings settings)
     {
-        var textAttributes = new UIStringAttributes { ForegroundColor = settings.TextColor.ToPlatformColor() };
+        var textAttributes = new UIStringAttributes { ForegroundColor = settings.TextColor.ToPlatform() };
 
         var font = settings.Font;
         if (font != Microsoft.Maui.Font.Default)
@@ -154,11 +155,8 @@ public static class BadgeHelper
         var tabIndex = Array.IndexOf(items, tabBarItem);
         if (tabIndex < 0) return null;
 
-        // Find all UITabBarButton views (the tab buttons), ordered by position
-        var tabBarButtons = tabBar.Subviews
-            .Where(v => v.GetType().Name.Contains("UITabBarButton"))
-            .OrderBy(v => v.Frame.X)
-            .ToArray();
+        // Find all tab button views - try multiple approaches
+        var tabBarButtons = FindTabBarButtons(tabBar);
 
         if (tabIndex >= tabBarButtons.Length) return null;
 
@@ -168,14 +166,58 @@ public static class BadgeHelper
         return FindBadgeViewInHierarchy(targetButton);
     }
 
+    private static UIView[] FindTabBarButtons(UITabBar tabBar)
+    {
+        // Try to find UITabBarButton or similar control views
+        // iOS uses internal class names that can vary by version
+        var buttons = tabBar.Subviews
+            .Where(v =>
+            {
+                var typeName = v.GetType().Name;
+                // UITabBarButton is the internal name, but also check for Control types
+                return typeName.Contains("TabBarButton") ||
+                       typeName.Contains("UIControl") ||
+                       (v is UIControl && v.Subviews.Length > 0);
+            })
+            .OrderBy(v => v.Frame.X)
+            .ToArray();
+
+        // If we didn't find any, try getting all UIControl subviews
+        if (buttons.Length == 0)
+        {
+            buttons = tabBar.Subviews
+                .OfType<UIControl>()
+                .OrderBy(v => v.Frame.X)
+                .Cast<UIView>()
+                .ToArray();
+        }
+
+        // Last resort: get all subviews that have subviews (potential buttons)
+        if (buttons.Length == 0)
+        {
+            buttons = tabBar.Subviews
+                .Where(v => v.Subviews.Length > 0 && v.Frame.Width > 0)
+                .OrderBy(v => v.Frame.X)
+                .ToArray();
+        }
+
+        return buttons;
+    }
+
     private static UIView? FindBadgeViewInHierarchy(UIView view)
     {
         var typeName = view.GetType().Name;
 
         // Look for various badge-related view names used by iOS
-        if (typeName.Contains("Badge") ||
-            typeName.Contains("_UIBadgeView") ||
-            typeName == "UITabBarButtonBadge")
+        // Also check for views that look like badges (small, positioned at top-right)
+        if (typeName.Contains("Badge", StringComparison.OrdinalIgnoreCase) ||
+            typeName.Contains("_UIBadge", StringComparison.OrdinalIgnoreCase))
+        {
+            return view;
+        }
+
+        // Check if this view looks like a badge (small circular/pill shape at top-right)
+        if (IsPotentialBadgeView(view))
         {
             return view;
         }
@@ -187,6 +229,29 @@ public static class BadgeHelper
         }
 
         return null;
+    }
+
+    private static bool IsPotentialBadgeView(UIView view)
+    {
+        // Badge views are typically small, have a background color, and positioned at top-right
+        // Check for typical badge characteristics
+        var frame = view.Frame;
+
+        // Badge is usually small (less than 30x30) but visible
+        if (frame.Width < 10 || frame.Width > 40) return false;
+        if (frame.Height < 10 || frame.Height > 40) return false;
+
+        // Badge usually has a background color (not clear)
+        var hasBackgroundColor = view.BackgroundColor != null && !view.BackgroundColor.Equals(UIColor.Clear);
+        var layerBgColor = view.Layer.BackgroundColor;
+        var hasLayerBackgroundColor = layerBgColor != null;
+
+        if (!hasBackgroundColor && !hasLayerBackgroundColor) return false;
+
+        // Badge is usually at top of parent (Y near 0 or negative)
+        if (frame.Y > 20) return false;
+
+        return true;
     }
 
     #region Animations
@@ -398,8 +463,3 @@ public static class BadgeHelper
     #endregion
 }
 
-public static class ColorExtensions
-{
-    public static UIColor ToPlatformColor(this Color color) =>
-        new UIColor((nfloat)color.Red, (nfloat)color.Green, (nfloat)color.Blue, (nfloat)color.Alpha);
-}
