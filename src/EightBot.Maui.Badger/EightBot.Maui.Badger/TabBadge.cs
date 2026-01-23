@@ -309,9 +309,50 @@ public static class TabBadge
     /// </summary>
     public static event EventHandler<BadgeChangedEventArgs>? BadgeChanged;
 
+    /// <summary>
+    /// Event raised when a page with badge properties is added to a TabbedPage.
+    /// This is needed because badge properties are often set before the page has a parent.
+    /// </summary>
+    public static event EventHandler<BadgeChangedEventArgs>? PageAddedToTabbedPage;
+
+    private static readonly HashSet<int> _subscribedToParentChanged = new();
+
     private static void OnBadgePropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
+        // If the element is a Page, check if we need to subscribe to ParentChanged
+        if (bindable is Page page)
+        {
+            var hash = page.GetHashCode();
+
+            // If Parent is null and we haven't subscribed yet, subscribe to ParentChanged
+            if (page.Parent == null && !_subscribedToParentChanged.Contains(hash))
+            {
+                _subscribedToParentChanged.Add(hash);
+                page.ParentChanged += OnPageParentChanged;
+            }
+        }
+
         BadgeChanged?.Invoke(bindable, new BadgeChangedEventArgs(bindable));
+    }
+
+    private static void OnPageParentChanged(object? sender, EventArgs e)
+    {
+        if (sender is Page page)
+        {
+            // Unsubscribe - we only need to handle this once
+            var hash = page.GetHashCode();
+            if (_subscribedToParentChanged.Contains(hash))
+            {
+                _subscribedToParentChanged.Remove(hash);
+                page.ParentChanged -= OnPageParentChanged;
+            }
+
+            // If the page was added to a TabbedPage, raise the event
+            if (page.Parent is TabbedPage)
+            {
+                PageAddedToTabbedPage?.Invoke(page, new BadgeChangedEventArgs(page));
+            }
+        }
     }
 
     #endregion

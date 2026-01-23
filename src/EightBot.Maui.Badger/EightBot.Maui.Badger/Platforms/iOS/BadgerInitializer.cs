@@ -21,6 +21,10 @@ public static partial class BadgerInitializer
         // Subscribe to badge changes for dynamic updates
         TabBadge.BadgeChanged += OnBadgeChanged;
 
+        // Subscribe to when pages with badges are added to TabbedPage
+        // This handles the case where badge properties are set before the page has a parent
+        TabBadge.PageAddedToTabbedPage += OnPageAddedToTabbedPage;
+
         // Use ModifyMapping to intercept the handler setup
         // "CurrentPage" is the property name used in TabbedPage handler mappings
         TabbedViewHandler.Mapper.ModifyMapping(
@@ -36,6 +40,18 @@ public static partial class BadgerInitializer
                     HandleTabbedPageMapping(tabbedPage);
                 }
             });
+    }
+
+    private static void OnPageAddedToTabbedPage(object? sender, BadgeChangedEventArgs args)
+    {
+        if (sender is Page page && page.Parent is TabbedPage tabbedPage)
+        {
+            // Ensure the TabbedPage is subscribed
+            HandleTabbedPageMapping(tabbedPage);
+
+            // Apply badges with retry since TabBar might not be ready yet
+            ApplyBadgesWithRetry(tabbedPage);
+        }
     }
 
     private static void HandleTabbedPageMapping(TabbedPage tabbedPage)
@@ -167,6 +183,7 @@ public static partial class BadgerInitializer
             return;
 
         TabBadge.BadgeChanged -= OnBadgeChanged;
+        TabBadge.PageAddedToTabbedPage -= OnPageAddedToTabbedPage;
         _subscribedPages.Clear();
         _isInitialized = false;
     }

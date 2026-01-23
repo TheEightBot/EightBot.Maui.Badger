@@ -5,7 +5,6 @@ namespace EightBot.Maui.Badger;
 
 /// <summary>
 /// MacCatalyst-specific initialization for the Badger library.
-/// Uses the same approach as iOS since MacCatalyst uses UIKit.
 /// </summary>
 public static partial class BadgerInitializer
 {
