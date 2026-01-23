@@ -175,17 +175,19 @@ When all phases are complete:
   - [ ] MacCatalyst: Shell tab bar handling
 
 ### Phase 8: Sample Application
-- [ ] Create new MAUI sample project (`EightBot.Maui.Badger.Sample`)
-  - [ ] Add reference to badge library
-  - [ ] Configure `.UseBadger()` in `MauiProgram.cs`
-- [ ] Create demo pages
-  - [ ] Basic badge usage (text, colors)
-  - [ ] Dynamic badge updates (counter, notifications)
-  - [ ] Animation showcase
+- [x] Create new MAUI sample project (`EightBot.Maui.Badger.Sample`)
+  - [x] Used `dotnet new maui` template
+  - [x] Add reference to badge library
+  - [x] Configure `.UseBadger()` in `MauiProgram.cs`
+- [x] Create demo pages
+  - [x] Basic badge usage (text, colors)
+  - [x] Dynamic badge updates (counter, notifications)
+  - [x] Animation showcase (Scale, Pulse, Bounce)
   - [ ] Different badge shapes/positions
   - [ ] Shell TabBar demo
-  - [ ] TabbedPage demo
+  - [x] TabbedPage demo (BadgeDemoTabbedPage)
 - [ ] Add README with screenshots and GIFs
+- [x] Added global.json for SDK version pinning
 
 ### Phase 9: Testing
 - [ ] Unit tests for attached properties

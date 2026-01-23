@@ -1,67 +1,65 @@
 using CoreAnimation;
 using CoreGraphics;
 using Foundation;
-using Microsoft.Maui.Handlers;
 using UIKit;
+
 namespace EightBot.Maui.Badger;
+
 /// <summary>
 /// MacCatalyst-specific helper for rendering tab badges.
 /// </summary>
 public static class BadgeHelper
 {
     private static readonly Dictionary<nint, BadgeSettings> _previousSettings = new();
+
     /// <summary>
     /// Updates all badges for a TabbedPage.
     /// </summary>
-    public static void UpdateBadges(ITabbedViewHandler handler, TabbedPage tabbedPage)
+    public static void UpdateBadges(UITabBarController tabBarController, TabbedPage tabbedPage)
     {
         for (int i = 0; i < tabbedPage.Children.Count; i++)
         {
-            UpdateBadgeAtIndex(handler, tabbedPage, i);
+            UpdateBadgeAtIndex(tabBarController, tabbedPage, i);
         }
     }
+
     /// <summary>
     /// Updates the badge for a specific page in a TabbedPage.
     /// </summary>
-    public static void UpdateBadge(ITabbedViewHandler handler, TabbedPage tabbedPage, Page page)
+    public static void UpdateBadge(UITabBarController tabBarController, TabbedPage tabbedPage, Page page)
     {
         var index = tabbedPage.Children.IndexOf(page);
         if (index >= 0)
         {
-            UpdateBadgeAtIndex(handler, tabbedPage, index);
+            UpdateBadgeAtIndex(tabBarController, tabbedPage, index);
         }
     }
+
     /// <summary>
     /// Updates the badge at a specific tab index.
     /// </summary>
-    private static void UpdateBadgeAtIndex(ITabbedViewHandler handler, TabbedPage tabbedPage, int index)
+    private static void UpdateBadgeAtIndex(UITabBarController tabBarController, TabbedPage tabbedPage, int index)
     {
         if (index < 0 || index >= tabbedPage.Children.Count)
             return;
+
         var page = tabbedPage.Children[index];
         var settings = TabBadge.GetBadgeSettings(page);
-        var tabBarController = GetTabBarController(handler);
-        if (tabBarController?.TabBar?.Items == null)
+
+        if (tabBarController.TabBar?.Items == null)
             return;
+
         if (index >= tabBarController.TabBar.Items.Length)
             return;
+
         var tabBarItem = tabBarController.TabBar.Items[index];
         var itemHandle = tabBarItem.Handle;
+
         _previousSettings.TryGetValue(itemHandle, out var previousSettings);
+
         UpdateTabBarItem(tabBarItem, tabBarController.TabBar, settings, previousSettings);
+
         _previousSettings[itemHandle] = settings.Clone();
-    }
-    private static UITabBarController? GetTabBarController(ITabbedViewHandler handler)
-    {
-        if (handler is IPlatformViewHandler platformHandler)
-        {
-            var viewController = platformHandler.ViewController;
-            if (viewController is UITabBarController tabBarController)
-            {
-                return tabBarController;
-            }
-        }
-        return null;
     }
     private static void UpdateTabBarItem(UITabBarItem tabBarItem, UITabBar tabBar, BadgeSettings settings, BadgeSettings? previousSettings)
     {
@@ -191,7 +189,7 @@ public static class BadgeHelper
     private static void AnimateScale(UIView view, nfloat from, nfloat to, double duration, Action? completion = null)
     {
         view.Transform = CGAffineTransform.MakeScale(from, from);
-        UIView.Animate(duration, 0, UIViewAnimationOptions.CurveEaseOut, 
+        UIView.Animate(duration, 0, UIViewAnimationOptions.CurveEaseOut,
             () => view.Transform = CGAffineTransform.MakeScale(to, to),
             () => { if (to > 0) view.Transform = CGAffineTransform.MakeIdentity(); completion?.Invoke(); });
     }

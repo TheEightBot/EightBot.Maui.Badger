@@ -1,3 +1,6 @@
+using Microsoft.Maui.Handlers;
+using UIKit;
+
 namespace EightBot.Maui.Badger;
 
 /// <summary>
@@ -16,7 +19,8 @@ public static partial class BadgerInitializer
         _isInitialized = true;
 
         // Hook into TabbedPage handler for MacCatalyst
-        Microsoft.Maui.Handlers.TabbedViewHandler.Mapper.AppendToMapping(
+        // This works for both TabbedViewHandler and TabbedRenderer (compatibility handler)
+        TabbedViewHandler.Mapper.AppendToMapping(
             "TabBadge",
             OnTabbedViewHandlerMapping);
 
@@ -25,12 +29,16 @@ public static partial class BadgerInitializer
     }
 
     private static void OnTabbedViewHandlerMapping(
-        Microsoft.Maui.Handlers.ITabbedViewHandler handler,
+        ITabbedViewHandler handler,
         Microsoft.Maui.ITabbedView view)
     {
         if (view is TabbedPage tabbedPage)
         {
-            BadgeHelper.UpdateBadges(handler, tabbedPage);
+            var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+            if (tabBarController != null)
+            {
+                BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
+            }
         }
     }
 
@@ -38,11 +46,40 @@ public static partial class BadgerInitializer
     {
         if (sender is Page page && page.Parent is TabbedPage tabbedPage)
         {
-            if (tabbedPage.Handler is Microsoft.Maui.Handlers.ITabbedViewHandler handler)
+            var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+            if (tabBarController != null)
             {
-                BadgeHelper.UpdateBadge(handler, tabbedPage, page);
+                BadgeHelper.UpdateBadge(tabBarController, tabbedPage, page);
             }
         }
+    }
+
+    /// <summary>
+    /// Gets the UITabBarController from the TabbedPage's handler.
+    /// Handles both TabbedViewHandler and TabbedRenderer (compatibility handler).
+    /// </summary>
+    private static UITabBarController? GetTabBarControllerFromHandler(TabbedPage tabbedPage)
+    {
+        var handler = tabbedPage.Handler;
+
+        // The handler could be:
+        // 1. TabbedRenderer which IS a UITabBarController (compatibility handler)
+        // 2. A handler that wraps a UITabBarController
+
+        if (handler is UITabBarController tabBarController)
+        {
+            return tabBarController;
+        }
+
+        if (handler is IPlatformViewHandler platformHandler)
+        {
+            if (platformHandler.ViewController is UITabBarController vc)
+            {
+                return vc;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
