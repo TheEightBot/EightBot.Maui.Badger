@@ -1,8 +1,11 @@
+using Android.Animation;
 using Android.Views;
-using Google.Android.Material.Tabs;
+using Google.Android.Material.Badge;
 using Google.Android.Material.BottomNavigation;
+using Google.Android.Material.Tabs;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
+using AView = Android.Views.View;
 
 namespace EightBot.Maui.Badger;
 
@@ -11,32 +14,22 @@ namespace EightBot.Maui.Badger;
 /// </summary>
 public static class BadgeHelper
 {
-    /// <summary>
-    /// Updates all badges for a TabbedPage.
-    /// </summary>
+    private static readonly Dictionary<int, BadgeSettings> _previousSettings = new();
+    private static readonly Dictionary<int, ObjectAnimator?> _pulseAnimators = new();
+
     public static void UpdateBadges(ITabbedViewHandler handler, TabbedPage tabbedPage)
     {
         for (int i = 0; i < tabbedPage.Children.Count; i++)
-        {
             UpdateBadgeAtIndex(handler, tabbedPage, i);
-        }
     }
 
-    /// <summary>
-    /// Updates the badge for a specific page in a TabbedPage.
-    /// </summary>
     public static void UpdateBadge(ITabbedViewHandler handler, TabbedPage tabbedPage, Page page)
     {
         var index = tabbedPage.Children.IndexOf(page);
         if (index >= 0)
-        {
             UpdateBadgeAtIndex(handler, tabbedPage, index);
-        }
     }
 
-    /// <summary>
-    /// Updates the badge at a specific tab index.
-    /// </summary>
     private static void UpdateBadgeAtIndex(ITabbedViewHandler handler, TabbedPage tabbedPage, int index)
     {
         if (index < 0 || index >= tabbedPage.Children.Count)
@@ -45,65 +38,70 @@ public static class BadgeHelper
         var page = tabbedPage.Children[index];
         var settings = TabBadge.GetBadgeSettings(page);
 
-        // Get the platform view
         if (handler is not IPlatformViewHandler platformHandler)
             return;
 
         var platformView = platformHandler.PlatformView;
+        var badgeKey = HashCode.Combine(platformView?.GetHashCode() ?? 0, index);
+        _previousSettings.TryGetValue(badgeKey, out var previousSettings);
 
-        // Handle BottomNavigationView (Material Design 3)
         if (platformView is BottomNavigationView bottomNav)
-        {
-            UpdateBottomNavigationBadge(bottomNav, index, settings);
-        }
-        // Handle TabLayout (older Material Design)
+            UpdateBottomNavigationBadge(bottomNav, index, settings, previousSettings, badgeKey);
         else if (platformView is TabLayout tabLayout)
-        {
-            UpdateTabLayoutBadge(tabLayout, index, settings);
-        }
+            UpdateTabLayoutBadge(tabLayout, index, settings, previousSettings, badgeKey);
+
+        _previousSettings[badgeKey] = settings.Clone();
     }
 
-    /// <summary>
-    /// Updates a badge on a BottomNavigationView.
-    /// </summary>
-    private static void UpdateBottomNavigationBadge(BottomNavigationView bottomNav, int index, BadgeSettings settings)
+    private static void UpdateBottomNavigationBadge(
+        BottomNavigationView bottomNav, int index, BadgeSettings settings,
+        BadgeSettings? previousSettings, int badgeKey)
     {
-        // Placeholder - full implementation in Phase 3
-        if (!settings.IsVisible)
+        var menuItem = bottomNav.Menu?.GetItem(index);
+        if (menuItem == null) return;
+
+        var wasVisible = previousSettings?.IsVisible ?? false;
+        var isVisible = settings.IsVisible;
+
+        StopPulseAnimation(badgeKey);
+
+        if (wasVisible && !isVisible)
         {
-            bottomNav.RemoveBadge(bottomNav.Menu.GetItem(index)?.ItemId ?? 0);
+            var badge = bottomNav.GetBadge(menuItem.ItemId);
+            if (badge != null)
+                AnimateBadgeOut(bottomNav, settings.Animation,
+                    () => bottomNav.RemoveBadge(menuItem.ItemId));
+            else
+                bottomNav.RemoveBadge(menuItem.ItemId);
             return;
         }
 
-        var menuItem = bottomNav.Menu.GetItem(index);
-        if (menuItem == null)
+        if (!isVisible)
+        {
+            bottomNav.RemoveBadge(menuItem.ItemId);
             return;
-
-        var badge = bottomNav.GetOrCreateBadge(menuItem.ItemId);
-
-        if (int.TryParse(settings.Text, out var number))
-        {
-            badge.Number = number;
-        }
-        else
-        {
-            badge.Number = 0;
-            // For non-numeric text, we'd need custom rendering
         }
 
-        badge.BackgroundColor = settings.BackgroundColor.ToPlatform();
-        badge.BadgeTextColor = settings.TextColor.ToPlatform();
+        var badgeDrawable = bottomNav.GetOrCreateBadge(menuItem.ItemId);
+        ApplyBadgeSettings(badgeDrawable, settings);
+
+        if (!wasVisible && isVisible)
+            AnimateBadgeIn(bottomNav, settings.Animation);
+        else if (wasVisible && isVisible && previousSettings?.Text != settings.Text)
+            AnimateBadgeUpdate(bottomNav, settings.Animation);
+
+        if (settings.Animation == BadgeAnimation.Pulse)
+            StartPulseAnimation(bottomNav, badgeKey);
     }
 
-    /// <summary>
-    /// Updates a badge on a TabLayout.
-    /// </summary>
-    private static void UpdateTabLayoutBadge(TabLayout tabLayout, int index, BadgeSettings settings)
+    private static void UpdateTabLayoutBadge(
+        TabLayout tabLayout, int index, BadgeSettings settings,
+        BadgeSettings? previousSettings, int badgeKey)
     {
-        // Placeholder - full implementation in Phase 3
         var tab = tabLayout.GetTabAt(index);
-        if (tab == null)
-            return;
+        if (tab == null) return;
+
+        StopPulseAnimation(badgeKey);
 
         if (!settings.IsVisible)
         {
@@ -111,40 +109,204 @@ public static class BadgeHelper
             return;
         }
 
-        var badge = tab.OrCreateBadge;
+        var badgeDrawable = tab.OrCreateBadge;
+        ApplyBadgeSettings(badgeDrawable, settings);
+    }
 
+    private static void ApplyBadgeSettings(BadgeDrawable badge, BadgeSettings settings)
+    {
         if (int.TryParse(settings.Text, out var number))
-        {
             badge.Number = number;
-        }
-        else
+        else if (!string.IsNullOrEmpty(settings.Text))
         {
             badge.ClearNumber();
-            // For non-numeric text, we'd need custom rendering
+            badge.Text = settings.Text;
         }
+        else
+            badge.ClearNumber();
 
         badge.BackgroundColor = settings.BackgroundColor.ToPlatform();
         badge.BadgeTextColor = settings.TextColor.ToPlatform();
+
+        if (!string.IsNullOrEmpty(settings.Text) && settings.Text.Length > 3)
+            badge.MaxCharacterCount = 4;
     }
-}
 
-/// <summary>
-/// Custom badge view for advanced styling on Android.
-/// Full implementation in Phase 3.
-/// </summary>
-#pragma warning disable CS0414 // Field is assigned but never used - will be used in Phase 3
-public class BadgeView : Android.Views.View
-{
-    private BadgeSettings? _settings;
+    #region Animations
 
-    public BadgeView(Android.Content.Context context) : base(context)
+    private static void AnimateBadgeIn(ViewGroup container, BadgeAnimation animation)
     {
+        var badgeView = FindBadgeView(container);
+        if (badgeView == null) return;
+
+        switch (animation)
+        {
+            case BadgeAnimation.Scale:
+                AnimateScale(badgeView, 0f, 1f, 300);
+                break;
+            case BadgeAnimation.Bounce:
+                AnimateBounce(badgeView, 400);
+                break;
+            case BadgeAnimation.Fade:
+                AnimateFade(badgeView, 0f, 1f, 300);
+                break;
+        }
     }
 
-    public void UpdateSettings(BadgeSettings settings)
+    private static void AnimateBadgeOut(ViewGroup container, BadgeAnimation animation, Action onComplete)
     {
-        _settings = settings;
-        Invalidate();
+        var badgeView = FindBadgeView(container);
+        if (badgeView == null) { onComplete(); return; }
+
+        switch (animation)
+        {
+            case BadgeAnimation.Scale:
+            case BadgeAnimation.Bounce:
+                AnimateScaleWithCallback(badgeView, 1f, 0f, 200, onComplete);
+                break;
+            case BadgeAnimation.Fade:
+                AnimateFadeWithCallback(badgeView, 1f, 0f, 200, onComplete);
+                break;
+            default:
+                onComplete();
+                break;
+        }
     }
+
+    private static void AnimateBadgeUpdate(ViewGroup container, BadgeAnimation animation)
+    {
+        var badgeView = FindBadgeView(container);
+        if (badgeView == null) return;
+
+        switch (animation)
+        {
+            case BadgeAnimation.Scale:
+            case BadgeAnimation.Bounce:
+                AnimatePop(badgeView, 200);
+                break;
+            case BadgeAnimation.Fade:
+                AnimatePulseOnce(badgeView, 300);
+                break;
+        }
+    }
+
+    private static void StartPulseAnimation(ViewGroup container, int badgeKey)
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            await Task.Delay(100);
+            var badgeView = FindBadgeView(container);
+            if (badgeView == null) return;
+
+            var pulseAnimator = ObjectAnimator.OfFloat(badgeView, "alpha", 1f, 0.5f, 1f);
+            if (pulseAnimator != null)
+            {
+                pulseAnimator.SetDuration(1500);
+                pulseAnimator.RepeatCount = ValueAnimator.Infinite;
+                pulseAnimator.RepeatMode = ValueAnimatorRepeatMode.Restart;
+                pulseAnimator.Start();
+                _pulseAnimators[badgeKey] = pulseAnimator;
+            }
+        });
+    }
+
+    private static void StopPulseAnimation(int badgeKey)
+    {
+        if (_pulseAnimators.TryGetValue(badgeKey, out var animator) && animator != null)
+        {
+            animator.Cancel();
+            _pulseAnimators.Remove(badgeKey);
+        }
+    }
+
+    private static AView? FindBadgeView(ViewGroup viewGroup)
+    {
+        for (int i = 0; i < viewGroup.ChildCount; i++)
+        {
+            var child = viewGroup.GetChildAt(i);
+            if (child == null) continue;
+
+            var typeName = child.GetType().Name;
+            if (typeName.Contains("Badge", StringComparison.OrdinalIgnoreCase))
+                return child;
+
+            if (child is ViewGroup childGroup)
+            {
+                var found = FindBadgeView(childGroup);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static void AnimateScale(AView view, float from, float to, long duration)
+    {
+        view.ScaleX = from;
+        view.ScaleY = from;
+        view.Animate()?.ScaleX(to).ScaleY(to).SetDuration(duration)
+            .SetInterpolator(new Android.Views.Animations.OvershootInterpolator()).Start();
+    }
+
+    private static void AnimateScaleWithCallback(AView view, float from, float to, long duration, Action onComplete)
+    {
+        view.ScaleX = from;
+        view.ScaleY = from;
+        var animator = view.Animate()?.ScaleX(to).ScaleY(to).SetDuration(duration);
+        if (animator != null)
+        {
+            animator.WithEndAction(new Java.Lang.Runnable(onComplete));
+            animator.Start();
+        }
+        else onComplete();
+    }
+
+    private static void AnimateBounce(AView view, long duration)
+    {
+        view.ScaleX = 0f;
+        view.ScaleY = 0f;
+        var scaleX = ObjectAnimator.OfFloat(view, "scaleX", 0f, 1.3f, 0.9f, 1.1f, 1f);
+        var scaleY = ObjectAnimator.OfFloat(view, "scaleY", 0f, 1.3f, 0.9f, 1.1f, 1f);
+        var animatorSet = new AnimatorSet();
+        animatorSet.PlayTogether(scaleX, scaleY);
+        animatorSet.SetDuration(duration);
+        animatorSet.Start();
+    }
+
+    private static void AnimateFade(AView view, float from, float to, long duration)
+    {
+        view.Alpha = from;
+        view.Animate()?.Alpha(to).SetDuration(duration).Start();
+    }
+
+    private static void AnimateFadeWithCallback(AView view, float from, float to, long duration, Action onComplete)
+    {
+        view.Alpha = from;
+        var animator = view.Animate()?.Alpha(to).SetDuration(duration);
+        if (animator != null)
+        {
+            animator.WithEndAction(new Java.Lang.Runnable(onComplete));
+            animator.Start();
+        }
+        else onComplete();
+    }
+
+    private static void AnimatePop(AView view, long duration)
+    {
+        view.Animate()?.ScaleX(1.2f).ScaleY(1.2f).SetDuration(duration / 2)
+            .WithEndAction(new Java.Lang.Runnable(() =>
+            {
+                view.Animate()?.ScaleX(1f).ScaleY(1f).SetDuration(duration / 2).Start();
+            })).Start();
+    }
+
+    private static void AnimatePulseOnce(AView view, long duration)
+    {
+        view.Animate()?.Alpha(0.5f).SetDuration(duration / 2)
+            .WithEndAction(new Java.Lang.Runnable(() =>
+            {
+                view.Animate()?.Alpha(1f).SetDuration(duration / 2).Start();
+            })).Start();
+    }
+
+    #endregion
 }
-#pragma warning restore CS0414
