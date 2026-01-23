@@ -17,27 +17,34 @@ public static partial class BadgerInitializer
 
         _isInitialized = true;
 
-        // Hook into TabbedPage handler for iOS
-        // This works for both TabbedViewHandler and TabbedRenderer (compatibility handler)
+        // Hook into TabbedPage handler to update badges when handler is connected
+        // This triggers when the TabbedPage's handler is first set up
         TabbedViewHandler.Mapper.AppendToMapping(
-            "TabBadge",
-            OnTabbedViewHandlerMapping);
+            nameof(ITabbedView),
+            OnTabbedViewHandlerConnected);
 
         // Subscribe to badge changes to update dynamically
         TabBadge.BadgeChanged += OnBadgeChanged;
     }
 
-    private static void OnTabbedViewHandlerMapping(
+    private static void OnTabbedViewHandlerConnected(
         ITabbedViewHandler handler,
         Microsoft.Maui.ITabbedView view)
     {
         if (view is TabbedPage tabbedPage)
         {
-            var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
-            if (tabBarController != null)
+            // Delay the initial badge update to ensure TabBar items are created
+            MainThread.BeginInvokeOnMainThread(async () =>
             {
-                BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
-            }
+                // Wait for the TabBar to be fully set up
+                await Task.Delay(100);
+
+                var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+                if (tabBarController != null)
+                {
+                    BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
+                }
+            });
         }
     }
 
