@@ -48,12 +48,23 @@ public static partial class BadgerInitializer
         {
             _subscribedPages.Add(hash);
 
+            // Subscribe to Loaded - fires when visual tree is ready
+            tabbedPage.Loaded += OnTabbedPageLoaded;
             // Subscribe to Appearing to re-apply badges when returning
             tabbedPage.Appearing += OnTabbedPageAppearing;
         }
 
-        // Always try to apply badges when CurrentPage mapping occurs
-        ApplyBadgesWithRetry(tabbedPage);
+        // Also try immediately in case TabBar is already set up
+        TryApplyBadgesImmediately(tabbedPage);
+    }
+
+    private static void OnTabbedPageLoaded(object? sender, EventArgs e)
+    {
+        if (sender is TabbedPage tabbedPage)
+        {
+            // Loaded event means visual tree is ready - apply with retry
+            ApplyBadgesWithRetry(tabbedPage);
+        }
     }
 
     private static void OnTabbedPageAppearing(object? sender, EventArgs e)
@@ -64,33 +75,42 @@ public static partial class BadgerInitializer
         }
     }
 
+    private static void TryApplyBadgesImmediately(TabbedPage tabbedPage)
+    {
+        var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+        if (tabBarController?.TabBar?.Items != null &&
+            tabBarController.TabBar.Items.Length >= tabbedPage.Children.Count &&
+            tabbedPage.Children.Count > 0)
+        {
+            BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
+        }
+    }
+
     private static void ApplyBadgesWithRetry(TabbedPage tabbedPage)
     {
-        MainThread.BeginInvokeOnMainThread(async () =>
+        // Use a fire-and-forget async method
+        _ = ApplyBadgesWithRetryAsync(tabbedPage);
+    }
+
+    private static async Task ApplyBadgesWithRetryAsync(TabbedPage tabbedPage)
+    {
+        // Try up to 10 times with progressive delays
+        for (int retry = 0; retry < 10; retry++)
         {
-            // Try immediately first
+            await Task.Delay(50 * (retry + 1)); // 50, 100, 150, ... 500ms
+
             var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
             if (tabBarController?.TabBar?.Items != null &&
-                tabBarController.TabBar.Items.Length >= tabbedPage.Children.Count)
+                tabBarController.TabBar.Items.Length >= tabbedPage.Children.Count &&
+                tabbedPage.Children.Count > 0)
             {
-                BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
-                return;
-            }
-
-            // Wait for TabBar items to be created
-            for (int retry = 0; retry < 5; retry++)
-            {
-                await Task.Delay(100 * (retry + 1)); // 100, 200, 300, 400, 500ms
-
-                tabBarController = GetTabBarControllerFromHandler(tabbedPage);
-                if (tabBarController?.TabBar?.Items != null &&
-                    tabBarController.TabBar.Items.Length >= tabbedPage.Children.Count)
+                MainThread.BeginInvokeOnMainThread(() =>
                 {
                     BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
-                    return;
-                }
+                });
+                return;
             }
-        });
+        }
     }
 
     private static void OnBadgeChanged(object? sender, BadgeChangedEventArgs args)
