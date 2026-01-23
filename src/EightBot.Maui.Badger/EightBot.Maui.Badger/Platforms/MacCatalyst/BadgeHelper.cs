@@ -6,7 +6,7 @@ using UIKit;
 namespace EightBot.Maui.Badger;
 
 /// <summary>
-/// MacCatalyst-specific helper for rendering tab badges.
+/// iOS-specific helper for rendering tab badges.
 /// </summary>
 public static class BadgeHelper
 {
