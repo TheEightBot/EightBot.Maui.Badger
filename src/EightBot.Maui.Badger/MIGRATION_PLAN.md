@@ -106,19 +106,20 @@ When all phases are complete:
   - [x] Identify features to add: animations, shapes, gradients, borders
 
 ### Phase 2: Core Library Implementation
-- [ ] Create shared attached properties
-  - [ ] `TabBadge.BadgeText` (string)
-  - [ ] `TabBadge.BadgeColor` (Color)
-  - [ ] `TabBadge.BadgeTextColor` (Color)
-  - [ ] `TabBadge.BadgeFont` (Font)
-  - [ ] `TabBadge.BadgePosition` (enum: TopRight, TopLeft, Center, etc.)
-  - [ ] `TabBadge.BadgeMargin` (Thickness)
-  - [ ] **New:** `TabBadge.BadgeShape` (enum: Circle, Rounded, Square)
-  - [ ] **New:** `TabBadge.BadgeAnimation` (enum: None, Pulse, Scale, Bounce)
-  - [ ] **New:** `TabBadge.BadgeBorderColor` (Color)
-  - [ ] **New:** `TabBadge.BadgeBorderWidth` (double)
-- [ ] Create badge view model/data class
-- [ ] Create MAUI app builder extension method (`.UseBadger()`)
+- [x] Create shared attached properties
+  - [x] `TabBadge.BadgeText` (string)
+  - [x] `TabBadge.BadgeColor` (Color)
+  - [x] `TabBadge.BadgeTextColor` (Color)
+  - [x] `TabBadge.BadgeFont` (Font)
+  - [x] `TabBadge.BadgePosition` (enum: TopRight, TopLeft, Center, etc.)
+  - [x] `TabBadge.BadgeMargin` (Thickness)
+  - [x] **New:** `TabBadge.BadgeShape` (enum: Circle, Rounded, Square)
+  - [x] **New:** `TabBadge.BadgeAnimation` (enum: None, Pulse, Scale, Bounce)
+  - [x] **New:** `TabBadge.BadgeBorderColor` (Color)
+  - [x] **New:** `TabBadge.BadgeBorderWidth` (double)
+  - [x] **New:** `TabBadge.AutoHide` (bool) - auto-hide when text is empty or "0"
+- [x] Create badge view model/data class (`BadgeSettings`)
+- [x] Create MAUI app builder extension method (`.UseBadger()`)
 
 ### Phase 3: Android Implementation
 - [ ] Create Android platform handler/decorator
