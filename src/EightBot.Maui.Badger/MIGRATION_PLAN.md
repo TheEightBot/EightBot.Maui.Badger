@@ -91,19 +91,19 @@ When all phases are complete:
 ## Migration Checklist
 
 ### Phase 1: Research & Architecture
-- [ ] Analyze original Xamarin.Forms Tab Badge library architecture
-  - [ ] Document attached properties (`TabBadge.BadgeText`, `BadgeColor`, `BadgeTextColor`, `BadgeFont`, `BadgeMargin`)
-  - [ ] Document Android renderer approach (custom `TabLayout` badge views)
-  - [ ] Document iOS renderer approach (`UITabBarItem.BadgeValue` + custom drawing)
-  - [ ] Identify deprecated APIs and breaking changes
-- [ ] Research MAUI handler architecture
-  - [ ] Understand `TabbedPage` handler (`TabbedViewHandler`)
-  - [ ] Map renderer patterns to handler patterns
-  - [ ] Research property mapper and command mapper patterns
-- [ ] Research Flutter badge libraries for feature inspiration
-  - [ ] `badges` package - animations, positioning, shapes
-  - [ ] `flutter_app_badger` - app icon badges
-  - [ ] Identify features to add: animations, shapes, gradients, borders
+- [x] Analyze original Xamarin.Forms Tab Badge library architecture
+  - [x] Document attached properties (`TabBadge.BadgeText`, `BadgeColor`, `BadgeTextColor`, `BadgeFont`, `BadgeMargin`)
+  - [x] Document Android renderer approach (custom `TabLayout` badge views)
+  - [x] Document iOS renderer approach (`UITabBarItem.BadgeValue` + custom drawing)
+  - [x] Identify deprecated APIs and breaking changes
+- [x] Research MAUI handler architecture
+  - [x] Understand `TabbedPage` handler (`TabbedViewHandler`)
+  - [x] Map renderer patterns to handler patterns
+  - [x] Research property mapper and command mapper patterns
+- [x] Research Flutter badge libraries for feature inspiration
+  - [x] `badges` package - animations, positioning, shapes
+  - [x] `flutter_app_badger` - app icon badges
+  - [x] Identify features to add: animations, shapes, gradients, borders
 
 ### Phase 2: Core Library Implementation
 - [ ] Create shared attached properties
