@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EightBot.Maui.Badger.Sample.Pages.MessagesPage"
+             Title="Messages">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="💬 Messages"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Your unread messages"
+                   FontSize="18"
+                   HorizontalOptions="Center"
+                   TextColor="Gray" />
+
+            <Frame BackgroundColor="#FFF3E0" Padding="20" CornerRadius="10" Margin="0,20,0,0">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Badge Style" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="• Orange badge (#FF5722)" />
+                    <Label Text="• Uses Pulse animation (continuous)" />
+                    <Label Text="• Updates when you click 'Increment' on Home" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Sample message list -->
+            <Label Text="Recent Messages" FontSize="18" FontAttributes="Bold" Margin="0,20,0,10" />
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <HorizontalStackLayout Spacing="10">
+                    <Frame BackgroundColor="#2196F3" WidthRequest="40" HeightRequest="40" CornerRadius="20" Padding="0">
+                        <Label Text="JD" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Frame>
+                    <VerticalStackLayout>
+                        <Label Text="John Doe" FontAttributes="Bold" />
+                        <Label Text="Hey, are you coming to the meeting?" TextColor="Gray" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <HorizontalStackLayout Spacing="10">
+                    <Frame BackgroundColor="#4CAF50" WidthRequest="40" HeightRequest="40" CornerRadius="20" Padding="0">
+                        <Label Text="AS" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Frame>
+                    <VerticalStackLayout>
+                        <Label Text="Alice Smith" FontAttributes="Bold" />
+                        <Label Text="The project files are ready!" TextColor="Gray" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <HorizontalStackLayout Spacing="10">
+                    <Frame BackgroundColor="#FF5722" WidthRequest="40" HeightRequest="40" CornerRadius="20" Padding="0">
+                        <Label Text="BW" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Frame>
+                    <VerticalStackLayout>
+                        <Label Text="Bob Wilson" FontAttributes="Bold" />
+                        <Label Text="Thanks for the help yesterday!" TextColor="Gray" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

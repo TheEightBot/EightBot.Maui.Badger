@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:badger="clr-namespace:EightBot.Maui.Badger;assembly=EightBot.Maui.Badger"
+            xmlns:pages="clr-namespace:EightBot.Maui.Badger.Sample.Pages"
+            x:Class="EightBot.Maui.Badger.Sample.Pages.BadgeDemoTabbedPage"
+            Title="Badge Demo">
+
+    <pages:HomePage Title="Home"
+                    IconImageSource="home.png"
+                    badger:TabBadge.BadgeText="5"
+                    badger:TabBadge.BadgeColor="Red"
+                    badger:TabBadge.BadgeTextColor="White"
+                    badger:TabBadge.BadgeAnimation="Scale" />
+
+    <pages:MessagesPage Title="Messages"
+                        IconImageSource="chat.png"
+                        badger:TabBadge.BadgeText="12"
+                        badger:TabBadge.BadgeColor="#FF5722"
+                        badger:TabBadge.BadgeTextColor="White"
+                        badger:TabBadge.BadgeAnimation="Pulse" />
+
+    <pages:NotificationsPage Title="Alerts"
+                             IconImageSource="bell.png"
+                             badger:TabBadge.BadgeText="99+"
+                             badger:TabBadge.BadgeColor="#4CAF50"
+                             badger:TabBadge.BadgeTextColor="White"
+                             badger:TabBadge.BadgeAnimation="Bounce" />
+
+    <pages:SettingsPage Title="Settings"
+                        IconImageSource="settings.png" />
+
+</TabbedPage>
