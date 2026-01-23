@@ -9,6 +9,7 @@ namespace EightBot.Maui.Badger;
 public static partial class BadgerInitializer
 {
     private static bool _isInitialized;
+    private static readonly Dictionary<int, TabbedPageSubscription> _subscriptions = new();
 
     static partial void InitializePlatform()
     {
@@ -17,46 +18,97 @@ public static partial class BadgerInitializer
 
         _isInitialized = true;
 
-        // Hook into TabbedPage handler to update badges when handler is connected
-        // This triggers when the TabbedPage's handler is first set up
-        TabbedViewHandler.Mapper.AppendToMapping(
-            nameof(ITabbedView),
-            OnTabbedViewHandlerConnected);
-
-        // Subscribe to badge changes to update dynamically
+        // Subscribe to badge changes
         TabBadge.BadgeChanged += OnBadgeChanged;
+
+        // Hook into TabbedViewHandler mapper - this works for both TabbedViewHandler and TabbedRenderer
+        // The "CurrentPage" property is mapped and called when tabs are set up
+        TabbedViewHandler.Mapper.AppendToMapping(
+            nameof(TabbedPage.CurrentPage),
+            OnCurrentPageMapping);
+
+        // Also hook into when children are changed
+        TabbedViewHandler.Mapper.AppendToMapping(
+            nameof(TabbedPage.Children),
+            OnChildrenMapping);
     }
 
-    private static void OnTabbedViewHandlerConnected(
-        ITabbedViewHandler handler,
-        Microsoft.Maui.ITabbedView view)
+    private static void OnCurrentPageMapping(ITabbedViewHandler handler, ITabbedView view)
     {
         if (view is TabbedPage tabbedPage)
         {
-            // Delay the initial badge update to ensure TabBar items are created
-            MainThread.BeginInvokeOnMainThread(async () =>
-            {
-                // Wait for the TabBar to be fully set up
-                await Task.Delay(100);
+            SubscribeToTabbedPage(tabbedPage);
+            UpdateBadgesDelayed(tabbedPage);
+        }
+    }
 
-                var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+    private static void OnChildrenMapping(ITabbedViewHandler handler, ITabbedView view)
+    {
+        if (view is TabbedPage tabbedPage)
+        {
+            UpdateBadgesDelayed(tabbedPage);
+        }
+    }
+
+    private static void SubscribeToTabbedPage(TabbedPage tabbedPage)
+    {
+        var hash = tabbedPage.GetHashCode();
+
+        if (_subscriptions.ContainsKey(hash))
+            return;
+
+        var subscription = new TabbedPageSubscription(tabbedPage, OnTabbedPageAppearing);
+        _subscriptions[hash] = subscription;
+    }
+
+    private static void OnTabbedPageAppearing(object? sender, EventArgs e)
+    {
+        if (sender is TabbedPage tabbedPage)
+        {
+            UpdateBadgesDelayed(tabbedPage);
+        }
+    }
+
+    private static void UpdateBadgesDelayed(TabbedPage tabbedPage)
+    {
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            // Wait for TabBar to be fully set up
+            await Task.Delay(150);
+
+            var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+            if (tabBarController != null)
+            {
+                BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
+            }
+            else
+            {
+                // Retry after more delay if handler not ready
+                await Task.Delay(300);
+                tabBarController = GetTabBarControllerFromHandler(tabbedPage);
                 if (tabBarController != null)
                 {
                     BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
                 }
-            });
-        }
+            }
+        });
     }
 
     private static void OnBadgeChanged(object? sender, BadgeChangedEventArgs args)
     {
-        if (sender is Page page && page.Parent is TabbedPage tabbedPage)
+        if (sender is not Page page)
+            return;
+
+        if (page.Parent is TabbedPage tabbedPage)
         {
-            var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
-            if (tabBarController != null)
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                BadgeHelper.UpdateBadge(tabBarController, tabbedPage, page);
-            }
+                var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
+                if (tabBarController != null)
+                {
+                    BadgeHelper.UpdateBadge(tabBarController, tabbedPage, page);
+                }
+            });
         }
     }
 
@@ -67,16 +119,16 @@ public static partial class BadgerInitializer
     private static UITabBarController? GetTabBarControllerFromHandler(TabbedPage tabbedPage)
     {
         var handler = tabbedPage.Handler;
+        if (handler == null)
+            return null;
 
-        // The handler could be:
-        // 1. TabbedRenderer which IS a UITabBarController (compatibility handler)
-        // 2. A handler that wraps a UITabBarController
-
+        // TabbedRenderer IS a UITabBarController
         if (handler is UITabBarController tabBarController)
         {
             return tabBarController;
         }
 
+        // TabbedViewHandler wraps a UITabBarController
         if (handler is IPlatformViewHandler platformHandler)
         {
             if (platformHandler.ViewController is UITabBarController vc)
@@ -97,6 +149,34 @@ public static partial class BadgerInitializer
             return;
 
         TabBadge.BadgeChanged -= OnBadgeChanged;
+
+        foreach (var subscription in _subscriptions.Values)
+        {
+            subscription.Dispose();
+        }
+        _subscriptions.Clear();
+
         _isInitialized = false;
+    }
+
+    private class TabbedPageSubscription : IDisposable
+    {
+        private readonly WeakReference<TabbedPage> _tabbedPageRef;
+        private readonly EventHandler _appearingHandler;
+
+        public TabbedPageSubscription(TabbedPage tabbedPage, EventHandler appearingHandler)
+        {
+            _tabbedPageRef = new WeakReference<TabbedPage>(tabbedPage);
+            _appearingHandler = appearingHandler;
+            tabbedPage.Appearing += _appearingHandler;
+        }
+
+        public void Dispose()
+        {
+            if (_tabbedPageRef.TryGetTarget(out var tabbedPage))
+            {
+                tabbedPage.Appearing -= _appearingHandler;
+            }
+        }
     }
 }
