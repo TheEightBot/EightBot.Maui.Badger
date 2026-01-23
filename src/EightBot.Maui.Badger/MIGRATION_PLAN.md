@@ -135,20 +135,28 @@ When all phases are complete:
 - [ ] Handle tab switching and badge visibility
 
 ### Phase 4: iOS Implementation
-- [ ] Create iOS platform handler/decorator
-  - [ ] Hook into `TabbedViewHandler` for iOS
-  - [ ] Access `UITabBar` and `UITabBarItem`
-- [ ] Implement badge rendering
-  - [ ] Use `UITabBarItem.BadgeValue` for simple cases
-  - [ ] Create custom `UIView`/`CALayer` for advanced styling
-  - [ ] Handle dynamic badge updates via KVO or property changed
-- [ ] Implement custom colors (iOS 10+ native, custom layer for older)
-- [ ] Implement animations using `UIView.Animate` or `CAAnimation`
+- [x] Create iOS platform handler/decorator
+  - [x] Hook into `TabbedViewHandler` for iOS
+  - [x] Access `UITabBar` and `UITabBarItem`
+- [x] Implement badge rendering
+  - [x] Use `UITabBarItem.BadgeValue` for simple cases
+  - [x] Find badge view in hierarchy for animations
+  - [x] Handle dynamic badge updates via event subscription
+- [x] Implement custom colors (iOS 10+ native BadgeColor)
+- [x] Implement font customization with weight support
+- [x] Implement animations using `UIView.Animate` and `CAAnimation`
+  - [x] Scale animation (appear/disappear)
+  - [x] Bounce animation (spring effect)
+  - [x] Fade animation (alpha transitions)
+  - [x] Pulse animation (continuous breathing effect)
+  - [x] Pop animation (update feedback)
 
 ### Phase 5: MacCatalyst Implementation
-- [ ] Adapt iOS implementation for MacCatalyst
-  - [ ] Handle Catalyst-specific `UITabBar` differences
-  - [ ] Test with iPad multitasking/window modes
+- [x] Adapt iOS implementation for MacCatalyst
+  - [x] Handle Catalyst-specific `UITabBar` differences
+  - [x] Shared implementation with iOS (same UIKit codebase)
+- [x] Full animation support (same as iOS)
+- [ ] Test with iPad multitasking/window modes
 - [ ] Verify touch/mouse interaction compatibility
 
 ### Phase 6: Windows Implementation (New Platform)
