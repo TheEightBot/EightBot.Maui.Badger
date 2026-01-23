@@ -9,7 +9,7 @@ namespace EightBot.Maui.Badger;
 public static partial class BadgerInitializer
 {
     private static bool _isInitialized;
-    private static readonly Dictionary<int, TabbedPageSubscription> _subscriptions = new();
+    private static readonly HashSet<int> _subscribedPages = new();
 
     static partial void InitializePlatform()
     {
@@ -18,77 +18,75 @@ public static partial class BadgerInitializer
 
         _isInitialized = true;
 
-        // Subscribe to badge changes
+        // Subscribe to badge changes for dynamic updates
         TabBadge.BadgeChanged += OnBadgeChanged;
 
-        // Hook into TabbedViewHandler mapper - this works for both TabbedViewHandler and TabbedRenderer
-        // The "CurrentPage" property is mapped and called when tabs are set up
-        TabbedViewHandler.Mapper.AppendToMapping(
-            nameof(TabbedPage.CurrentPage),
-            OnCurrentPageMapping);
+        // Use ModifyMapping to intercept the handler setup
+        // "CurrentPage" is the property name used in TabbedPage handler mappings
+        TabbedViewHandler.Mapper.ModifyMapping(
+            "CurrentPage",
+            (handler, view, action) =>
+            {
+                // Call the original mapping first
+                action?.Invoke(handler, view);
 
-        // Also hook into when children are changed
-        TabbedViewHandler.Mapper.AppendToMapping(
-            nameof(TabbedPage.Children),
-            OnChildrenMapping);
+                // Then apply our badge logic
+                if (view is TabbedPage tabbedPage)
+                {
+                    HandleTabbedPageMapping(tabbedPage);
+                }
+            });
     }
 
-    private static void OnCurrentPageMapping(ITabbedViewHandler handler, ITabbedView view)
-    {
-        if (view is TabbedPage tabbedPage)
-        {
-            SubscribeToTabbedPage(tabbedPage);
-            UpdateBadgesDelayed(tabbedPage);
-        }
-    }
-
-    private static void OnChildrenMapping(ITabbedViewHandler handler, ITabbedView view)
-    {
-        if (view is TabbedPage tabbedPage)
-        {
-            UpdateBadgesDelayed(tabbedPage);
-        }
-    }
-
-    private static void SubscribeToTabbedPage(TabbedPage tabbedPage)
+    private static void HandleTabbedPageMapping(TabbedPage tabbedPage)
     {
         var hash = tabbedPage.GetHashCode();
 
-        if (_subscriptions.ContainsKey(hash))
-            return;
+        // Only subscribe once per TabbedPage instance
+        if (!_subscribedPages.Contains(hash))
+        {
+            _subscribedPages.Add(hash);
 
-        var subscription = new TabbedPageSubscription(tabbedPage, OnTabbedPageAppearing);
-        _subscriptions[hash] = subscription;
+            // Subscribe to Appearing to re-apply badges when returning
+            tabbedPage.Appearing += OnTabbedPageAppearing;
+        }
+
+        // Always try to apply badges when CurrentPage mapping occurs
+        ApplyBadgesWithRetry(tabbedPage);
     }
 
     private static void OnTabbedPageAppearing(object? sender, EventArgs e)
     {
         if (sender is TabbedPage tabbedPage)
         {
-            UpdateBadgesDelayed(tabbedPage);
+            ApplyBadgesWithRetry(tabbedPage);
         }
     }
 
-    private static void UpdateBadgesDelayed(TabbedPage tabbedPage)
+    private static void ApplyBadgesWithRetry(TabbedPage tabbedPage)
     {
         MainThread.BeginInvokeOnMainThread(async () =>
         {
-            // Wait for TabBar to be fully set up
-            await Task.Delay(150);
-
+            // Try immediately first
             var tabBarController = GetTabBarControllerFromHandler(tabbedPage);
-            if (tabBarController != null)
+            if (tabBarController?.TabBar?.Items != null &&
+                tabBarController.TabBar.Items.Length >= tabbedPage.Children.Count)
             {
                 BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
+                return;
             }
-            else
+
+            // Wait for TabBar items to be created
+            for (int retry = 0; retry < 5; retry++)
             {
-                // Retry after more delay if handler not ready
-                await Task.Delay(300);
+                await Task.Delay(100 * (retry + 1)); // 100, 200, 300, 400, 500ms
+
                 tabBarController = GetTabBarControllerFromHandler(tabbedPage);
-                if (tabBarController != null)
+                if (tabBarController?.TabBar?.Items != null &&
+                    tabBarController.TabBar.Items.Length >= tabbedPage.Children.Count)
                 {
                     BadgeHelper.UpdateBadges(tabBarController, tabbedPage);
+                    return;
                 }
             }
         });
@@ -149,34 +147,8 @@ public static partial class BadgerInitializer
             return;
 
         TabBadge.BadgeChanged -= OnBadgeChanged;
-
-        foreach (var subscription in _subscriptions.Values)
-        {
-            subscription.Dispose();
-        }
-        _subscriptions.Clear();
-
+        _subscribedPages.Clear();
         _isInitialized = false;
     }
-
-    private class TabbedPageSubscription : IDisposable
-    {
-        private readonly WeakReference<TabbedPage> _tabbedPageRef;
-        private readonly EventHandler _appearingHandler;
-
-        public TabbedPageSubscription(TabbedPage tabbedPage, EventHandler appearingHandler)
-        {
-            _tabbedPageRef = new WeakReference<TabbedPage>(tabbedPage);
-            _appearingHandler = appearingHandler;
-            tabbedPage.Appearing += _appearingHandler;
-        }
-
-        public void Dispose()
-        {
-            if (_tabbedPageRef.TryGetTarget(out var tabbedPage))
-            {
-                tabbedPage.Appearing -= _appearingHandler;
-            }
-        }
-    }
 }
+
