@@ -19,7 +19,7 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>EightBot.Maui.Badger.Sample</ApplicationTitle>
+		<ApplicationTitle>Badger</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.eightbot.maui.badger.sample</ApplicationId>

@@ -1,4 +1,4 @@
-﻿﻿using EightBot.Maui.Badger;
+﻿using EightBot.Maui.Badger;
 using Microsoft.Extensions.Logging;
 
 namespace EightBot.Maui.Badger.Sample;
