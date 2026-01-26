@@ -1,0 +1,321 @@
+# EightBot.Maui.Badger - Build and Publish Workflow
+name: Build and Publish
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v*']
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DOTNET_VERSION: '9.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # =============================================================================
+  # Build Android
+  # =============================================================================
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install MAUI Workload
+        run: dotnet workload install maui-android
+
+      - name: Restore
+        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+
+      - name: Build Android
+        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-android --no-restore
+
+      - name: Build Sample (Android)
+        run: |
+          dotnet restore EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
+          dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-android --no-restore
+
+  # =============================================================================
+  # Build iOS and MacCatalyst
+  # =============================================================================
+  build-apple:
+    name: Build iOS & MacCatalyst
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install MAUI Workloads
+        run: dotnet workload install maui-ios maui-maccatalyst
+
+      - name: Restore
+        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+
+      - name: Build iOS
+        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-ios --no-restore
+
+      - name: Build MacCatalyst
+        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-maccatalyst --no-restore
+
+      - name: Build Sample (iOS)
+        run: |
+          dotnet restore EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
+          dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-ios --no-restore
+
+      - name: Build Sample (MacCatalyst)
+        run: dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-maccatalyst --no-restore
+
+  # =============================================================================
+  # Build Windows
+  # =============================================================================
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install MAUI Workload
+        run: dotnet workload install maui-windows
+
+      - name: Restore
+        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+
+      - name: Build Windows
+        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-windows10.0.19041.0 --no-restore
+
+      - name: Build Sample (Windows)
+        run: |
+          dotnet restore EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
+          dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-windows10.0.19041.0 --no-restore
+
+  # =============================================================================
+  # Run Tests
+  # =============================================================================
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install MAUI Workload
+        run: dotnet workload install maui
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Run Tests
+        run: dotnet test --no-restore --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        continue-on-error: true
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: '**/TestResults/*.trx'
+          retention-days: 30
+
+  # =============================================================================
+  # Pack NuGet Package
+  # =============================================================================
+  pack:
+    name: Pack NuGet
+    needs: [build-android, build-apple, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install MAUI Workload
+        run: dotnet workload install maui
+
+      - name: Determine Version
+        id: version
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+          elif [[ $GITHUB_REF == refs/heads/main ]]; then
+            VERSION="1.0.0-rc.${{ github.run_number }}"
+          else
+            VERSION="0.0.1-preview.${{ github.run_number }}"
+          fi
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "Package Version: $VERSION"
+
+      - name: Restore
+        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+
+      - name: Pack NuGet
+        run: |
+          dotnet pack EightBot.Maui.Badger/EightBot.Maui.Badger.csproj \
+            -c Release \
+            -o ./artifacts \
+            -p:PackageVersion=${{ steps.version.outputs.VERSION }} \
+            -p:ContinuousIntegrationBuild=true \
+            --no-restore
+
+      - name: Upload NuGet Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: ./artifacts/*.nupkg
+          retention-days: 30
+
+      - name: Upload Symbols Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-symbols
+          path: ./artifacts/*.snupkg
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # =============================================================================
+  # Publish to GitHub Packages
+  # =============================================================================
+  publish-github:
+    name: Publish to GitHub Packages
+    needs: pack
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Download NuGet Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: ./artifacts
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Add GitHub Packages Source
+        run: |
+          dotnet nuget add source \
+            --username ${{ github.actor }} \
+            --password ${{ secrets.GITHUB_TOKEN }} \
+            --store-password-in-clear-text \
+            --name github \
+            "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+
+      - name: Push to GitHub Packages
+        run: |
+          dotnet nuget push ./artifacts/*.nupkg \
+            --source github \
+            --skip-duplicate
+
+  # =============================================================================
+  # Publish to NuGet.org (Release Tags Only)
+  # =============================================================================
+  publish-nuget:
+    name: Publish to NuGet.org
+    needs: pack
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download NuGet Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: ./artifacts
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Push to NuGet.org
+        run: |
+          dotnet nuget push ./artifacts/*.nupkg \
+            --source https://api.nuget.org/v3/index.json \
+            --api-key ${{ secrets.NUGET_API_KEY }} \
+            --skip-duplicate
+
+  # =============================================================================
+  # Create GitHub Release
+  # =============================================================================
+  release:
+    name: Create GitHub Release
+    needs: [publish-github, publish-nuget]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download NuGet Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: ./artifacts
+
+      - name: Download Symbols Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-symbols
+          path: ./artifacts
+        continue-on-error: true
+
+      - name: Extract Version
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ steps.version.outputs.VERSION }}
+          tag_name: ${{ github.ref_name }}
+          files: |
+            ./artifacts/*.nupkg
+            ./artifacts/*.snupkg
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref, '-') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -18,8 +18,43 @@
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
     </PropertyGroup>
 
+    <!-- NuGet Package Metadata -->
+    <PropertyGroup>
+        <PackageId>EightBot.Maui.Badger</PackageId>
+        <Title>EightBot.Maui.Badger</Title>
+        <Version>1.0.0</Version>
+        <Authors>EightBot</Authors>
+        <Company>EightBot</Company>
+        <Description>A .NET MAUI library for adding badges to TabbedPage tabs with support for animations, custom colors, shapes, and positions. Inspired by the Xamarin.Forms Tab Badge library with enhanced features from Flutter badge libraries.</Description>
+        <Copyright>Copyright © 2026 EightBot</Copyright>
+        <PackageTags>maui;dotnet;badge;tab;tabbedpage;notification;android;ios;maccatalyst;windows</PackageTags>
+        <PackageProjectUrl>https://github.com/TheEightBot/EightBot.Maui.Badger</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/TheEightBot/EightBot.Maui.Badger</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+
+        <!-- Source Link and Symbols -->
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <DebugType>embedded</DebugType>
+
+        <!-- Deterministic builds for CI -->
+        <Deterministic>true</Deterministic>
+        <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All"/>
+    </ItemGroup>
+
+    <!-- Include README in package -->
+    <ItemGroup>
+        <None Include="../README.md" Pack="true" PackagePath="" Condition="Exists('../README.md')"/>
     </ItemGroup>
 
 </Project>
