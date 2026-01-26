@@ -22,18 +22,6 @@ public static partial class BadgerInitializer
 
         // Subscribe to when pages with badges are added to TabbedPage
         TabBadge.PageAddedToTabbedPage += OnPageAddedToTabbedPage;
-
-        // Use ModifyMapping to intercept the handler setup
-        TabbedViewHandler.Mapper.ModifyMapping(
-            "CurrentPage",
-            (handler, view, action) =>
-            {
-                action?.Invoke(handler, view);
-                if (view is TabbedPage tabbedPage)
-                {
-                    HandleTabbedPageMapping(tabbedPage);
-                }
-            });
     }
 
     private static void OnPageAddedToTabbedPage(object? sender, BadgeChangedEventArgs args)
@@ -106,8 +94,12 @@ public static partial class BadgerInitializer
     {
         if (sender is not Page page)
             return;
+
         if (page.Parent is TabbedPage tabbedPage)
         {
+            // Ensure the TabbedPage is subscribed for future events
+            HandleTabbedPageMapping(tabbedPage);
+
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 if (tabbedPage.Handler is ITabbedViewHandler handler)
