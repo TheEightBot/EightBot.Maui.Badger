@@ -163,7 +163,7 @@ jobs:
         run: |
           dotnet nuget push ./artifacts/*.nupkg \
             --source https://api.nuget.org/v3/index.json \
-            --api-key ${{ secrets.NUGET_API_KEY }} \
+            --api-key ${{ secrets.EIGHTBOT_NUGET_APIKEY }} \
             --skip-duplicate
 
   # =============================================================================
