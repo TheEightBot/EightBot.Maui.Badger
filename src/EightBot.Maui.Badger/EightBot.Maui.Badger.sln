@@ -10,6 +10,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "[ Solution ]", "[ Solution 
 		..\..\LICENSE.md = ..\..\LICENSE.md
 		..\..\.gitignore = ..\..\.gitignore
 		global.json = global.json
+		..\..\logo.png = ..\..\logo.png
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "[ Build ]", "[ Build ]", "{C963BACF-4724-4F8D-B700-43FAC5DBB6DD}"

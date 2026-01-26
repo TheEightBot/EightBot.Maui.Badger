@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial release of EightBot.Maui.Badger for .NET MAUI
-- Cross-platform support for Android, iOS, and MacCatalyst
+- Cross-platform support for Android and iOS
 - Badge text with customizable colors (background and text)
 - Auto-hide option when badge text is empty or "0"
 - Bindable properties for reactive updates
@@ -25,9 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Supports both `TabLayout` and `BottomNavigationView`
 - ViewPager2 support with deferred badge updates
 
-#### iOS / MacCatalyst
+#### iOS
 - Uses native `UITabBarItem.BadgeValue` for badge rendering
 - Supports iOS 15+ badge color customization
+
+#### MacCatalyst
+- Not currently supported due to MAUI TabbedRenderer bug in iOS 18+
 
 #### Windows
 - Windows support is planned for a future release
