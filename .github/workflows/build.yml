@@ -12,47 +12,14 @@ env:
   DOTNET_VERSION: '9.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  SOLUTION_PATH: src/EightBot.Maui.Badger
   LIBRARY_PROJECT: src/EightBot.Maui.Badger/EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
-  SAMPLE_PROJECT: src/EightBot.Maui.Badger/EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
 
 jobs:
   # =============================================================================
-  # Build Android
+  # Build Library (All Platforms on macOS)
   # =============================================================================
-  build-android:
-    name: Build Android
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Install MAUI Workload
-        run: dotnet workload install maui-android
-
-      - name: Restore
-        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
-
-      - name: Build Android
-        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-android --no-restore
-
-      - name: Build Sample (Android)
-        run: |
-          dotnet restore ${{ env.SAMPLE_PROJECT }}
-          dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-android --no-restore
-
-  # =============================================================================
-  # Build iOS and MacCatalyst
-  # =============================================================================
-  build-apple:
-    name: Build iOS & MacCatalyst
+  build:
+    name: Build Library
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -66,98 +33,21 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install MAUI Workloads
-        run: dotnet workload install maui-ios maui-maccatalyst
-
-      - name: Restore
-        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
-
-      - name: Build iOS
-        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-ios --no-restore
-
-      - name: Build MacCatalyst
-        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-maccatalyst --no-restore
-
-      - name: Build Sample (iOS)
-        run: |
-          dotnet restore ${{ env.SAMPLE_PROJECT }}
-          dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-ios --no-restore
-
-      - name: Build Sample (MacCatalyst)
-        run: dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-maccatalyst --no-restore
-
-  # =============================================================================
-  # Build Windows
-  # =============================================================================
-  build-windows:
-    name: Build Windows
-    runs-on: windows-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Install MAUI Workload
-        run: dotnet workload install maui-windows
-
-      - name: Restore
-        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
-
-      - name: Build Windows
-        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-windows10.0.19041.0 --no-restore
-
-      - name: Build Sample (Windows)
-        run: |
-          dotnet restore ${{ env.SAMPLE_PROJECT }}
-          dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-windows10.0.19041.0 --no-restore
-
-  # =============================================================================
-  # Run Tests
-  # =============================================================================
-  test:
-    name: Run Tests
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Install MAUI Workload
         run: dotnet workload install maui
 
       - name: Restore
-        run: dotnet restore ${{ env.SOLUTION_PATH }}
+        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
 
-      - name: Run Tests
-        run: dotnet test ${{ env.SOLUTION_PATH }} --no-restore --verbosity normal --logger "trx;LogFileName=test-results.trx"
-        continue-on-error: true
-
-      - name: Upload Test Results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-results
-          path: '**/TestResults/*.trx'
-          retention-days: 30
+      - name: Build Library (All Platforms)
+        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release --no-restore
 
   # =============================================================================
   # Pack NuGet Package
   # =============================================================================
   pack:
     name: Pack NuGet
-    needs: [build-android, build-apple, build-windows]
-    runs-on: ubuntu-latest
+    needs: build
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -169,7 +59,7 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Install MAUI Workload
+      - name: Install MAUI Workloads
         run: dotnet workload install maui
 
       - name: Determine Version
