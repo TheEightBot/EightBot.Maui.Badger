@@ -12,14 +12,14 @@
                     IconImageSource="home.png"
                     badger:TabBadge.BadgeText="5"
                     badger:TabBadge.BadgeColor="Red"
-                    badger:TabBadge.BadgeTextColor="White"
+                    badger:TabBadge.BadgeTextColor="Yellow"
                     badger:TabBadge.BadgeAnimation="Scale" />
 
     <pages:MessagesPage Title="Messages"
                         IconImageSource="chat.png"
                         badger:TabBadge.BadgeText="12"
                         badger:TabBadge.BadgeColor="Fuchsia"
-                        badger:TabBadge.BadgeTextColor="White"
+                        badger:TabBadge.BadgeTextColor="Chartreuse"
                         badger:TabBadge.BadgeAnimation="Pulse" />
 
     <pages:NotificationsPage Title="Alerts"

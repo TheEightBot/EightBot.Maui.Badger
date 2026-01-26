@@ -4,6 +4,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EightBot.Maui.Badger", "Eig
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EightBot.Maui.Badger.Sample", "EightBot.Maui.Badger.Sample\EightBot.Maui.Badger.Sample.csproj", "{6CDAAD25-B910-4E70-A6A2-F70AA768A94E}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "[ Solution ]", "[ Solution ]", "{38793D6C-5447-431E-B052-9605B4FA431D}"
+	ProjectSection(SolutionItems) = preProject
+		..\..\README.md = ..\..\README.md
+		..\..\LICENSE.md = ..\..\LICENSE.md
+		..\..\.gitignore = ..\..\.gitignore
+		global.json = global.json
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
