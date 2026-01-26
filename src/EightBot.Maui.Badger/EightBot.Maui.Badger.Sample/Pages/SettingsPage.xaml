@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EightBot.Maui.Badger.Sample.Pages.SettingsPage"
+             Title="Settings">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="⚙️ Settings"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Configure your preferences"
+                   FontSize="18"
+                   HorizontalOptions="Center"
+                   TextColor="Gray" />
+
+            <Frame BackgroundColor="#ECEFF1" Padding="20" CornerRadius="10" Margin="0,20,0,0">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="No Badge" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="• This tab has no badge" />
+                    <Label Text="• Demonstrates that badges are optional" />
+                    <Label Text="• AutoHide is enabled by default" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Settings items -->
+            <Label Text="General Settings" FontSize="18" FontAttributes="Bold" Margin="0,20,0,10" />
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="Dark Mode" FontAttributes="Bold" />
+                        <Label Text="Enable dark theme" TextColor="Gray" FontSize="12" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" />
+                </Grid>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="Notifications" FontAttributes="Bold" />
+                        <Label Text="Enable push notifications" TextColor="Gray" FontSize="12" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="True" />
+                </Grid>
+            </Frame>
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="Badge Animations" FontAttributes="Bold" />
+                        <Label Text="Animate badge updates" TextColor="Gray" FontSize="12" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="True" />
+                </Grid>
+            </Frame>
+
+            <Label Text="About" FontSize="18" FontAttributes="Bold" Margin="0,20,0,10" />
+
+            <Frame BackgroundColor="White" Padding="15" CornerRadius="8" BorderColor="#E0E0E0">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="EightBot.Maui.Badger Sample" FontAttributes="Bold" />
+                    <Label Text="Version 1.0.0" TextColor="Gray" FontSize="12" />
+                    <Label Text="A demo of tab badge functionality for .NET MAUI" TextColor="Gray" FontSize="12" />
+                </VerticalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

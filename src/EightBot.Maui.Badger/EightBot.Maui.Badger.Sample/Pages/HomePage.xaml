@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EightBot.Maui.Badger.Sample.Pages.HomePage"
+             Title="Home">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="🏠 Home"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Welcome to the Badge Demo!"
+                   FontSize="18"
+                   HorizontalOptions="Center"
+                   TextColor="Gray" />
+
+            <Frame BackgroundColor="#F5F5F5" Padding="20" CornerRadius="10" Margin="0,20,0,0">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Badge Features Demo" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="• This tab has a red badge with '5'" />
+                    <Label Text="• Uses Scale animation on appear" />
+                    <Label Text="• Try the other tabs to see different badge styles" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="#E3F2FD" Padding="20" CornerRadius="10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Dynamic Badge Updates" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="Use the buttons below to modify badges dynamically:" />
+
+                    <Button x:Name="IncrementButton"
+                            Text="Increment Messages Badge"
+                            Clicked="OnIncrementClicked"
+                            BackgroundColor="#2196F3" />
+
+                    <Button x:Name="ClearButton"
+                            Text="Clear All Badges"
+                            Clicked="OnClearBadgesClicked"
+                            BackgroundColor="#F44336" />
+
+                    <Button x:Name="ResetButton"
+                            Text="Reset Badges"
+                            Clicked="OnResetBadgesClicked"
+                            BackgroundColor="#4CAF50" />
+                </VerticalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

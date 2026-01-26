@@ -91,63 +91,77 @@ When all phases are complete:
 ## Migration Checklist
 
 ### Phase 1: Research & Architecture
-- [ ] Analyze original Xamarin.Forms Tab Badge library architecture
-  - [ ] Document attached properties (`TabBadge.BadgeText`, `BadgeColor`, `BadgeTextColor`, `BadgeFont`, `BadgeMargin`)
-  - [ ] Document Android renderer approach (custom `TabLayout` badge views)
-  - [ ] Document iOS renderer approach (`UITabBarItem.BadgeValue` + custom drawing)
-  - [ ] Identify deprecated APIs and breaking changes
-- [ ] Research MAUI handler architecture
-  - [ ] Understand `TabbedPage` handler (`TabbedViewHandler`)
-  - [ ] Map renderer patterns to handler patterns
-  - [ ] Research property mapper and command mapper patterns
-- [ ] Research Flutter badge libraries for feature inspiration
-  - [ ] `badges` package - animations, positioning, shapes
-  - [ ] `flutter_app_badger` - app icon badges
-  - [ ] Identify features to add: animations, shapes, gradients, borders
+- [x] Analyze original Xamarin.Forms Tab Badge library architecture
+  - [x] Document attached properties (`TabBadge.BadgeText`, `BadgeColor`, `BadgeTextColor`, `BadgeFont`, `BadgeMargin`)
+  - [x] Document Android renderer approach (custom `TabLayout` badge views)
+  - [x] Document iOS renderer approach (`UITabBarItem.BadgeValue` + custom drawing)
+  - [x] Identify deprecated APIs and breaking changes
+- [x] Research MAUI handler architecture
+  - [x] Understand `TabbedPage` handler (`TabbedViewHandler`)
+  - [x] Map renderer patterns to handler patterns
+  - [x] Research property mapper and command mapper patterns
+- [x] Research Flutter badge libraries for feature inspiration
+  - [x] `badges` package - animations, positioning, shapes
+  - [x] `flutter_app_badger` - app icon badges
+  - [x] Identify features to add: animations, shapes, gradients, borders
 
 ### Phase 2: Core Library Implementation
-- [ ] Create shared attached properties
-  - [ ] `TabBadge.BadgeText` (string)
-  - [ ] `TabBadge.BadgeColor` (Color)
-  - [ ] `TabBadge.BadgeTextColor` (Color)
-  - [ ] `TabBadge.BadgeFont` (Font)
-  - [ ] `TabBadge.BadgePosition` (enum: TopRight, TopLeft, Center, etc.)
-  - [ ] `TabBadge.BadgeMargin` (Thickness)
-  - [ ] **New:** `TabBadge.BadgeShape` (enum: Circle, Rounded, Square)
-  - [ ] **New:** `TabBadge.BadgeAnimation` (enum: None, Pulse, Scale, Bounce)
-  - [ ] **New:** `TabBadge.BadgeBorderColor` (Color)
-  - [ ] **New:** `TabBadge.BadgeBorderWidth` (double)
-- [ ] Create badge view model/data class
-- [ ] Create MAUI app builder extension method (`.UseBadger()`)
+- [x] Create shared attached properties
+  - [x] `TabBadge.BadgeText` (string)
+  - [x] `TabBadge.BadgeColor` (Color)
+  - [x] `TabBadge.BadgeTextColor` (Color)
+  - [x] `TabBadge.BadgeFont` (Font)
+  - [x] `TabBadge.BadgePosition` (enum: TopRight, TopLeft, Center, etc.)
+  - [x] `TabBadge.BadgeMargin` (Thickness)
+  - [x] **New:** `TabBadge.BadgeShape` (enum: Circle, Rounded, Square)
+  - [x] **New:** `TabBadge.BadgeAnimation` (enum: None, Pulse, Scale, Bounce)
+  - [x] **New:** `TabBadge.BadgeBorderColor` (Color)
+  - [x] **New:** `TabBadge.BadgeBorderWidth` (double)
+  - [x] **New:** `TabBadge.AutoHide` (bool) - auto-hide when text is empty or "0"
+- [x] Create badge view model/data class (`BadgeSettings`)
+- [x] Create MAUI app builder extension method (`.UseBadger()`)
 
 ### Phase 3: Android Implementation
-- [ ] Create Android platform handler/decorator
-  - [ ] Hook into `TabbedViewHandler` or use `Mapper` approach
-  - [ ] Support `TabLayout` (Material Design)
-  - [ ] Support `BottomNavigationView` (Material Design 3)
-- [ ] Implement badge rendering
-  - [ ] Create custom badge `View` or use `BadgeDrawable`
-  - [ ] Handle dynamic badge text updates
-  - [ ] Implement color/font customization
-  - [ ] Implement position offsets
-- [ ] Implement animations using Android `Animator` APIs
-- [ ] Handle tab switching and badge visibility
+- [x] Create Android platform handler/decorator
+  - [x] Hook into `TabbedViewHandler` using `ModifyMapping`
+  - [x] Support `TabLayout` (Material Design)
+  - [x] Support `BottomNavigationView` (Material Design 3)
+- [x] Implement badge rendering
+  - [x] Use `BadgeDrawable` from Material Components
+  - [x] Handle dynamic badge text updates
+  - [x] Implement color/font customization
+  - [x] Support numeric and text badges
+- [x] Implement animations using Android `Animator` APIs
+  - [x] Scale animation with OvershootInterpolator
+  - [x] Bounce animation with keyframes
+  - [x] Fade animation
+  - [x] Pulse (continuous) animation
+- [x] Handle lifecycle events (Loaded, Appearing)
+- [x] Subscribe to PageAddedToTabbedPage for initial load
 
 ### Phase 4: iOS Implementation
-- [ ] Create iOS platform handler/decorator
-  - [ ] Hook into `TabbedViewHandler` for iOS
-  - [ ] Access `UITabBar` and `UITabBarItem`
-- [ ] Implement badge rendering
-  - [ ] Use `UITabBarItem.BadgeValue` for simple cases
-  - [ ] Create custom `UIView`/`CALayer` for advanced styling
-  - [ ] Handle dynamic badge updates via KVO or property changed
-- [ ] Implement custom colors (iOS 10+ native, custom layer for older)
-- [ ] Implement animations using `UIView.Animate` or `CAAnimation`
+- [x] Create iOS platform handler/decorator
+  - [x] Hook into `TabbedViewHandler` for iOS
+  - [x] Access `UITabBar` and `UITabBarItem`
+- [x] Implement badge rendering
+  - [x] Use `UITabBarItem.BadgeValue` for simple cases
+  - [x] Find badge view in hierarchy for animations
+  - [x] Handle dynamic badge updates via event subscription
+- [x] Implement custom colors (iOS 10+ native BadgeColor)
+- [x] Implement font customization with weight support
+- [x] Implement animations using `UIView.Animate` and `CAAnimation`
+  - [x] Scale animation (appear/disappear)
+  - [x] Bounce animation (spring effect)
+  - [x] Fade animation (alpha transitions)
+  - [x] Pulse animation (continuous breathing effect)
+  - [x] Pop animation (update feedback)
 
 ### Phase 5: MacCatalyst Implementation
-- [ ] Adapt iOS implementation for MacCatalyst
-  - [ ] Handle Catalyst-specific `UITabBar` differences
-  - [ ] Test with iPad multitasking/window modes
+- [x] Adapt iOS implementation for MacCatalyst
+  - [x] Handle Catalyst-specific `UITabBar` differences
+  - [x] Shared implementation with iOS (same UIKit codebase)
+- [x] Full animation support (same as iOS)
+- [ ] Test with iPad multitasking/window modes
 - [ ] Verify touch/mouse interaction compatibility
 
 ### Phase 6: Windows Implementation (New Platform)
@@ -166,17 +180,19 @@ When all phases are complete:
   - [ ] MacCatalyst: Shell tab bar handling
 
 ### Phase 8: Sample Application
-- [ ] Create new MAUI sample project (`EightBot.Maui.Badger.Sample`)
-  - [ ] Add reference to badge library
-  - [ ] Configure `.UseBadger()` in `MauiProgram.cs`
-- [ ] Create demo pages
-  - [ ] Basic badge usage (text, colors)
-  - [ ] Dynamic badge updates (counter, notifications)
-  - [ ] Animation showcase
+- [x] Create new MAUI sample project (`EightBot.Maui.Badger.Sample`)
+  - [x] Used `dotnet new maui` template
+  - [x] Add reference to badge library
+  - [x] Configure `.UseBadger()` in `MauiProgram.cs`
+- [x] Create demo pages
+  - [x] Basic badge usage (text, colors)
+  - [x] Dynamic badge updates (counter, notifications)
+  - [x] Animation showcase (Scale, Pulse, Bounce)
   - [ ] Different badge shapes/positions
   - [ ] Shell TabBar demo
-  - [ ] TabbedPage demo
+  - [x] TabbedPage demo (BadgeDemoTabbedPage)
 - [ ] Add README with screenshots and GIFs
+- [x] Added global.json for SDK version pinning
 
 ### Phase 9: Testing
 - [ ] Unit tests for attached properties
@@ -194,34 +210,34 @@ When all phases are complete:
   - [ ] Accessibility (VoiceOver/TalkBack)
 
 ### Phase 10: CI/CD Pipeline
-- [ ] Create GitHub Actions workflow
-  - [ ] Trigger on push to `main`, `develop`, and PRs
-  - [ ] Trigger on version tags (`v*`)
-- [ ] Build jobs
-  - [ ] Build for Android (ubuntu-latest)
-  - [ ] Build for iOS/MacCatalyst (macos-latest)
-  - [ ] Build for Windows (windows-latest)
-- [ ] Test jobs
-  - [ ] Run unit tests
+- [x] Create GitHub Actions workflow
+  - [x] Trigger on push to `main`, `develop`, and PRs
+  - [x] Trigger on version tags (`v*`)
+- [x] Build jobs
+  - [x] Build for Android (ubuntu-latest)
+  - [x] Build for iOS/MacCatalyst (macos-latest)
+  - [x] Build for Windows (windows-latest)
+- [x] Test jobs
+  - [x] Run unit tests
   - [ ] Run device tests (optional)
-- [ ] Pack NuGet package
-  - [ ] Set version from tag or build number
-  - [ ] Include symbols and source link
-- [ ] Publish jobs
-  - [ ] Push to GitHub Packages
-  - [ ] Push to NuGet.org (on release tags)
-  - [ ] Create GitHub Release with changelog
+- [x] Pack NuGet package
+  - [x] Set version from tag or build number
+  - [x] Include symbols and source link
+- [x] Publish jobs
+  - [x] Push to GitHub Packages
+  - [x] Push to NuGet.org (on release tags)
+  - [x] Create GitHub Release with changelog
 
 ### Phase 11: Documentation & Release
-- [ ] Update README.md
-  - [ ] Installation instructions
-  - [ ] Usage examples with code
-  - [ ] API reference table
-  - [ ] Platform support matrix
+- [x] Update README.md
+  - [x] Installation instructions
+  - [x] Usage examples with code
+  - [x] API reference table
+  - [x] Platform support matrix
   - [ ] Screenshots/GIFs
-- [ ] Add CHANGELOG.md
+- [x] Add CHANGELOG.md
 - [ ] Add CONTRIBUTING.md
-- [ ] Add LICENSE file (MIT)
+- [x] Add LICENSE file (MIT)
 - [ ] Create NuGet package metadata
   - [ ] Package icon
   - [ ] Description
