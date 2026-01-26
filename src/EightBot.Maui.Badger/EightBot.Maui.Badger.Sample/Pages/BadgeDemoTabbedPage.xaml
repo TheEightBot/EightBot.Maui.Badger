@@ -3,7 +3,9 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
             xmlns:badger="clr-namespace:EightBot.Maui.Badger;assembly=EightBot.Maui.Badger"
             xmlns:pages="clr-namespace:EightBot.Maui.Badger.Sample.Pages"
+            xmlns:android="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;assembly=Microsoft.Maui.Controls"
             x:Class="EightBot.Maui.Badger.Sample.Pages.BadgeDemoTabbedPage"
+            android:TabbedPage.ToolbarPlacement="Bottom"
             Title="Badge Demo">
 
     <pages:HomePage Title="Home"
