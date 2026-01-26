@@ -88,14 +88,14 @@ jobs:
             --no-restore
 
       - name: Upload NuGet Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: nuget-package
           path: ./artifacts/*.nupkg
           retention-days: 30
 
       - name: Upload Symbols Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: nuget-symbols
           path: ./artifacts/*.snupkg
