@@ -12,6 +12,9 @@ env:
   DOTNET_VERSION: '9.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  SOLUTION_PATH: src/EightBot.Maui.Badger
+  LIBRARY_PROJECT: src/EightBot.Maui.Badger/EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+  SAMPLE_PROJECT: src/EightBot.Maui.Badger/EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
 
 jobs:
   # =============================================================================
@@ -35,15 +38,15 @@ jobs:
         run: dotnet workload install maui-android
 
       - name: Restore
-        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
 
       - name: Build Android
-        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-android --no-restore
+        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-android --no-restore
 
       - name: Build Sample (Android)
         run: |
-          dotnet restore EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
-          dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-android --no-restore
+          dotnet restore ${{ env.SAMPLE_PROJECT }}
+          dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-android --no-restore
 
   # =============================================================================
   # Build iOS and MacCatalyst
@@ -66,21 +69,21 @@ jobs:
         run: dotnet workload install maui-ios maui-maccatalyst
 
       - name: Restore
-        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
 
       - name: Build iOS
-        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-ios --no-restore
+        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-ios --no-restore
 
       - name: Build MacCatalyst
-        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-maccatalyst --no-restore
+        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-maccatalyst --no-restore
 
       - name: Build Sample (iOS)
         run: |
-          dotnet restore EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
-          dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-ios --no-restore
+          dotnet restore ${{ env.SAMPLE_PROJECT }}
+          dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-ios --no-restore
 
       - name: Build Sample (MacCatalyst)
-        run: dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-maccatalyst --no-restore
+        run: dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-maccatalyst --no-restore
 
   # =============================================================================
   # Build Windows
@@ -103,15 +106,15 @@ jobs:
         run: dotnet workload install maui-windows
 
       - name: Restore
-        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
 
       - name: Build Windows
-        run: dotnet build EightBot.Maui.Badger/EightBot.Maui.Badger.csproj -c Release -f net9.0-windows10.0.19041.0 --no-restore
+        run: dotnet build ${{ env.LIBRARY_PROJECT }} -c Release -f net9.0-windows10.0.19041.0 --no-restore
 
       - name: Build Sample (Windows)
         run: |
-          dotnet restore EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj
-          dotnet build EightBot.Maui.Badger.Sample/EightBot.Maui.Badger.Sample.csproj -c Release -f net9.0-windows10.0.19041.0 --no-restore
+          dotnet restore ${{ env.SAMPLE_PROJECT }}
+          dotnet build ${{ env.SAMPLE_PROJECT }} -c Release -f net9.0-windows10.0.19041.0 --no-restore
 
   # =============================================================================
   # Run Tests
@@ -134,10 +137,10 @@ jobs:
         run: dotnet workload install maui
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore ${{ env.SOLUTION_PATH }}
 
       - name: Run Tests
-        run: dotnet test --no-restore --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test ${{ env.SOLUTION_PATH }} --no-restore --verbosity normal --logger "trx;LogFileName=test-results.trx"
         continue-on-error: true
 
       - name: Upload Test Results
@@ -183,11 +186,11 @@ jobs:
           echo "Package Version: $VERSION"
 
       - name: Restore
-        run: dotnet restore EightBot.Maui.Badger/EightBot.Maui.Badger.csproj
+        run: dotnet restore ${{ env.LIBRARY_PROJECT }}
 
       - name: Pack NuGet
         run: |
-          dotnet pack EightBot.Maui.Badger/EightBot.Maui.Badger.csproj \
+          dotnet pack ${{ env.LIBRARY_PROJECT }} \
             -c Release \
             -o ./artifacts \
             -p:PackageVersion=${{ steps.version.outputs.VERSION }} \

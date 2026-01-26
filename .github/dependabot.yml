@@ -5,7 +5,7 @@ version: 2
 updates:
   # NuGet packages
   - package-ecosystem: "nuget"
-    directory: "/"
+    directory: "/src/EightBot.Maui.Badger"
     schedule:
       interval: "weekly"
       day: "monday"
