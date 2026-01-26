@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="EightBot.Maui.Badger Logo" width="128" height="128">
+</p>
+
 # EightBot.Maui.Badger
 
 A .NET MAUI library for adding badges to TabbedPage tabs with support for custom colors.
