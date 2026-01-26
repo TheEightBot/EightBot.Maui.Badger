@@ -53,8 +53,7 @@
 
     <!-- Include README and logo in package -->
     <ItemGroup>
-        <None Include="../README.md" Pack="true" PackagePath="" Condition="Exists('../README.md')"/>
-        <None Include="../logo.png" Pack="true" PackagePath="" Condition="Exists('../logo.png')"/>
+        <None Include="../../../logo.png" Pack="true" PackagePath="" Condition="Exists('../../../logo.png')"/>
     </ItemGroup>
 
 </Project>
