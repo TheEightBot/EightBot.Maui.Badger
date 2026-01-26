@@ -1,6 +1,6 @@
 # EightBot.Maui.Badger
 
-A .NET MAUI library for adding badges to TabbedPage tabs with support for animations, custom colors, shapes, and positions.
+A .NET MAUI library for adding badges to TabbedPage tabs with support for custom colors.
 
 [![Build and Publish](https://github.com/TheEightBot/EightBot.Maui.Badger/actions/workflows/build.yml/badge.svg)](https://github.com/TheEightBot/EightBot.Maui.Badger/actions/workflows/build.yml)
 [![NuGet](https://img.shields.io/nuget/v/EightBot.Maui.Badger.svg)](https://www.nuget.org/packages/EightBot.Maui.Badger/)
@@ -9,11 +9,8 @@ A .NET MAUI library for adding badges to TabbedPage tabs with support for animat
 ## Features
 
 - 🏷️ **Badge Text** - Display text or numbers on tab badges
-- 🎨 **Custom Colors** - Customize badge background, text, and border colors
-- 📍 **Positioning** - Place badges in various positions (TopRight, TopLeft, etc.)
-- 🔷 **Shapes** - Choose from Circle, Rounded, or Square badge shapes
-- ✨ **Animations** - Built-in animations (Scale, Bounce, Fade, Pulse)
-- 📱 **Cross-Platform** - Supports Android, iOS, MacCatalyst, and Windows
+- 🎨 **Custom Colors** - Customize badge background and text colors
+- 📱 **Cross-Platform** - Supports Android, iOS, and MacCatalyst
 
 ## Platform Support
 
@@ -22,7 +19,7 @@ A .NET MAUI library for adding badges to TabbedPage tabs with support for animat
 | Android | ✅ |
 | iOS | ✅ |
 | MacCatalyst | ✅ |
-| Windows | ✅ |
+| Windows | 🚧 |
 
 ## Installation
 
@@ -74,8 +71,7 @@ public static MauiApp CreateMauiApp()
     
     <ContentPage Title="Messages"
                  badger:TabBadge.BadgeText="{Binding UnreadCount}"
-                 badger:TabBadge.BadgeColor="#FF5722"
-                 badger:TabBadge.BadgeAnimation="Pulse">
+                 badger:TabBadge.BadgeColor="#FF5722">
         <!-- Page content -->
     </ContentPage>
     
@@ -91,7 +87,6 @@ using EightBot.Maui.Badger;
 TabBadge.SetBadgeText(myPage, "99+");
 TabBadge.SetBadgeColor(myPage, Colors.Red);
 TabBadge.SetBadgeTextColor(myPage, Colors.White);
-TabBadge.SetBadgeAnimation(myPage, BadgeAnimation.Scale);
 
 // Clear badge
 TabBadge.SetBadgeText(myPage, null);
@@ -106,37 +101,7 @@ TabBadge.SetBadgeText(myPage, null);
 | `BadgeText` | `string` | `null` | The text to display in the badge |
 | `BadgeColor` | `Color` | `Colors.Red` | Badge background color |
 | `BadgeTextColor` | `Color` | `Colors.White` | Badge text color |
-| `BadgeFont` | `Font` | System default | Badge font settings |
-| `BadgePosition` | `BadgePosition` | `TopRight` | Badge position on the tab |
-| `BadgeMargin` | `Thickness` | `0` | Margin around the badge |
-| `BadgeShape` | `BadgeShape` | `Circle` | Badge shape |
-| `BadgeAnimation` | `BadgeAnimation` | `None` | Animation style |
-| `BadgeBorderColor` | `Color` | `Transparent` | Border color |
-| `BadgeBorderWidth` | `double` | `0` | Border width |
-| `AutoHide` | `bool` | `false` | Auto-hide when text is empty or "0" |
-
-### Enums
-
-#### BadgePosition
-- `TopRight` (default)
-- `TopLeft`
-- `TopCenter`
-- `BottomRight`
-- `BottomLeft`
-- `BottomCenter`
-- `Center`
-
-#### BadgeShape
-- `Circle` (default)
-- `Rounded`
-- `Square`
-
-#### BadgeAnimation
-- `None` (default)
-- `Scale`
-- `Bounce`
-- `Fade`
-- `Pulse`
+| `AutoHide` | `bool` | `true` | Auto-hide when text is empty or "0" |
 
 ## Sample Application
 
@@ -149,7 +114,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - Inspired by the original [Xamarin.Forms Tab Badge](https://github.com/xabre/xamarin-forms-tab-badge) library
-- Enhanced with features from popular Flutter badge libraries
 
 ## Contributing
 

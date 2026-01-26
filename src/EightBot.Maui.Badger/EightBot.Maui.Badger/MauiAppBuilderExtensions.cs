@@ -58,44 +58,9 @@ public class BadgerOptions
     public Color DefaultTextColor { get; set; } = Colors.White;
 
     /// <summary>
-    /// Default badge position. Defaults to TopRight.
-    /// </summary>
-    public BadgePosition DefaultPosition { get; set; } = BadgePosition.TopRight;
-
-    /// <summary>
-    /// Default badge shape. Defaults to Circle.
-    /// </summary>
-    public BadgeShape DefaultShape { get; set; } = BadgeShape.Circle;
-
-    /// <summary>
-    /// Default animation type. Defaults to None.
-    /// </summary>
-    public BadgeAnimation DefaultAnimation { get; set; } = BadgeAnimation.None;
-
-    /// <summary>
     /// Default auto-hide behavior. Defaults to true.
     /// </summary>
     public bool DefaultAutoHide { get; set; } = true;
-
-    /// <summary>
-    /// Default font size for badge text. Defaults to 10.
-    /// </summary>
-    public double DefaultFontSize { get; set; } = 10;
-
-    /// <summary>
-    /// Minimum badge size in device-independent units. Defaults to 18.
-    /// </summary>
-    public double MinimumBadgeSize { get; set; } = 18;
-
-    /// <summary>
-    /// Horizontal padding inside the badge. Defaults to 4.
-    /// </summary>
-    public double BadgePaddingHorizontal { get; set; } = 4;
-
-    /// <summary>
-    /// Vertical padding inside the badge. Defaults to 2.
-    /// </summary>
-    public double BadgePaddingVertical { get; set; } = 2;
 }
 
 /// <summary>

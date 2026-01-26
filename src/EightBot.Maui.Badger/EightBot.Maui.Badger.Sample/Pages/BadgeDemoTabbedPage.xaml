@@ -12,22 +12,19 @@
                     IconImageSource="home.png"
                     badger:TabBadge.BadgeText="5"
                     badger:TabBadge.BadgeColor="Red"
-                    badger:TabBadge.BadgeTextColor="Yellow"
-                    badger:TabBadge.BadgeAnimation="Scale" />
+                    badger:TabBadge.BadgeTextColor="Yellow" />
 
     <pages:MessagesPage Title="Messages"
                         IconImageSource="chat.png"
                         badger:TabBadge.BadgeText="12"
                         badger:TabBadge.BadgeColor="Fuchsia"
-                        badger:TabBadge.BadgeTextColor="Chartreuse"
-                        badger:TabBadge.BadgeAnimation="Pulse" />
+                        badger:TabBadge.BadgeTextColor="Chartreuse" />
 
     <pages:NotificationsPage Title="Alerts"
                              IconImageSource="bell.png"
                              badger:TabBadge.BadgeText="99+"
                              badger:TabBadge.BadgeColor="#4CAF50"
-                             badger:TabBadge.BadgeTextColor="White"
-                             badger:TabBadge.BadgeAnimation="Bounce" />
+                             badger:TabBadge.BadgeTextColor="White" />
 
     <pages:SettingsPage Title="Settings"
                         IconImageSource="settings.png" />
