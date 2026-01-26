@@ -1,5 +1,3 @@
-using Microsoft.Maui.Handlers;
-
 namespace EightBot.Maui.Badger;
 
 /// <summary>
@@ -14,18 +12,8 @@ public static class MauiAppBuilderExtensions
     /// <returns>The MauiAppBuilder instance for chaining.</returns>
     public static MauiAppBuilder UseBadger(this MauiAppBuilder builder)
     {
-        builder.ConfigureMauiHandlers(handlers =>
-        {
-#if MACCATALYST
-            // Workaround for MacCatalyst TabbedRenderer crash in iOS 18+
-            // The compatibility TabbedRenderer has a bug where it accesses Element
-            // before it's set during constructor initialization.
-            // Force use of modern TabbedViewHandler instead.
-            handlers.AddHandler<TabbedPage, TabbedViewHandler>();
-#endif
-            // Register platform-specific badge handlers
-            BadgerInitializer.Initialize();
-        });
+        // Initialize platform-specific badge handlers
+        BadgerInitializer.Initialize();
 
         return builder;
     }
@@ -41,15 +29,8 @@ public static class MauiAppBuilderExtensions
         var options = new BadgerOptions();
         configure(options);
 
-        builder.ConfigureMauiHandlers(handlers =>
-        {
-#if MACCATALYST
-            // Workaround for MacCatalyst TabbedRenderer crash in iOS 18+
-            handlers.AddHandler<TabbedPage, TabbedViewHandler>();
-#endif
-            // Apply options and register platform-specific badge handlers
-            BadgerInitializer.Initialize(options);
-        });
+        // Apply options and initialize platform-specific badge handlers
+        BadgerInitializer.Initialize(options);
 
         return builder;
     }

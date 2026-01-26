@@ -18,8 +18,10 @@ A .NET MAUI library for adding badges to TabbedPage tabs with support for custom
 |----------|---------|
 | Android | ✅ |
 | iOS | ✅ |
-| MacCatalyst | ✅ |
+| MacCatalyst | ⚠️ |
 | Windows | 🚧 |
+
+> **Note:** MacCatalyst has a known issue with TabbedPage on .NET 9 with iOS/macOS 18+. There is a bug in MAUI's `TabbedRenderer` that causes a crash during initialization. This is a MAUI framework issue, not specific to this library.
 
 ## Installation
 

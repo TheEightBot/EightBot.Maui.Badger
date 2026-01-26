@@ -1,4 +1,4 @@
-﻿﻿using EightBot.Maui.Badger.Sample.Pages;
+﻿﻿﻿using EightBot.Maui.Badger.Sample.Pages;
 
 namespace EightBot.Maui.Badger.Sample;
 
